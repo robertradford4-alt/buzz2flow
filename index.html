@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buzz2Flow | All-in-One Creative Studio</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f1f5f9;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .active-tab {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.15) 0%, transparent 100%);
+            border-left: 3px solid #3b82f6;
+            color: #60a5fa;
+        }
+        .modern-input {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            transition: all 0.2s ease;
+        }
+        .modern-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+        }
+        .focus-mode .sidebar-hidden {
+            display: none;
+        }
+        .zen-mode #main-editor {
+            font-size: 1.25rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 glass-panel h-full flex flex-col border-r border-slate-800">
+        <div class="p-6">
+            <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent flex items-center gap-2">
+                <i data-lucide="zap" class="text-yellow-400 animate-pulse"></i> Buzz2Flow
+            </h1>
+        </div>
+        
+        <nav class="flex-1 px-4 space-y-2 overflow-y-auto">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 px-2">Writing</p>
+            <button onclick="switchView('lyrics')" id="nav-lyrics" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 transition-all active-tab">
+                <i data-lucide="music"></i> Song / Rap Studio
+            </button>
+            <button onclick="switchView('books')" id="nav-books" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 transition-all hover:bg-slate-800">
+                <i data-lucide="book-open"></i> E-Book Planner
+            </button>
+            <button onclick="switchView('scripts')" id="nav-scripts" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 transition-all hover:bg-slate-800">
+                <i data-lucide="clapperboard"></i> Script / Film Lab
+            </button>
+            
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-6 mb-2 px-2">AI Tools</p>
+            <button onclick="switchView('suno')" id="nav-suno" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 transition-all hover:bg-slate-800">
+                <i data-lucide="waveform"></i> Suno Prompt Lab
+            </button>
+            <button onclick="switchView('ai-helper')" id="nav-ai-helper" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 transition-all hover:bg-slate-800">
+                <i data-lucide="cpu"></i> Idea Generator
+            </button>
+            <button onclick="switchView('studio')" id="nav-studio" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 transition-all hover:bg-slate-800">
+                <i data-lucide="sliders"></i> Mastering Studio
+            </button>
+            <button onclick="switchView('voice-lab')" id="nav-voice-lab" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 transition-all hover:bg-slate-800">
+                <i data-lucide="mic-2"></i> Persona Voice Lab
+            </button>
+            <button onclick="switchView('cover-art')" id="nav-cover-art" class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 transition-all hover:bg-slate-800">
+                <i data-lucide="image"></i> AI Album Art Gen
+            </button>
+
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-6 mb-2 px-2">Archives</p>
+            <div id="saved-projects-list" class="space-y-1">
+                <!-- Saved items populating here -->
+            </div>
+        </nav>
+
+        <div class="p-4 border-t border-slate-800">
+            <button onclick="createNewProject()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg flex items-center justify-center gap-2 transition-colors">
+                <i data-lucide="plus-circle" size="18"></i> New Project
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 relative flex flex-col h-full bg-slate-950">
+        <!-- Top Bar -->
+        <header class="h-16 border-b border-slate-800 flex items-center justify-between px-8 bg-slate-900/50">
+            <div class="flex items-center gap-4">
+                <input id="project-title" type="text" value="Untitled Masterpiece" class="bg-transparent text-xl font-semibold focus:outline-none border-b border-transparent focus:border-blue-500 pb-1">
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="toggleZenMode()" class="p-2 hover:bg-slate-800 rounded-lg text-slate-400 transition-colors" title="Zen Mode">
+                    <i data-lucide="maximize-2" size="18"></i>
+                </button>
+                <div class="h-6 w-[1px] bg-slate-800 mx-2"></div>
+                <span id="save-status" class="text-xs text-slate-500 italic">Saved to browser</span>
+                <button onclick="saveProject()" class="p-2 hover:bg-slate-800 rounded-lg text-slate-300 transition-colors" title="Force Save">
+                    <i data-lucide="save" size="20"></i>
+                </button>
+                <button onclick="copyToClipboard()" class="p-2 hover:bg-slate-800 rounded-lg text-slate-300 transition-colors" title="Copy to Clipboard">
+                    <i data-lucide="copy" size="20"></i>
+                </button>
+                <button onclick="downloadText()" class="p-2 hover:bg-slate-800 rounded-lg text-slate-300 transition-colors" title="Download Text">
+                    <i data-lucide="download" size="20"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- View Container -->
+        <div class="flex-1 overflow-y-auto p-8" id="view-container">
+            
+            <!-- Lyrics Studio View -->
+            <div id="view-lyrics" class="view-section max-w-4xl mx-auto space-y-6">
+                <div class="flex justify-between items-center">
+                    <div class="flex gap-2">
+                        <span class="px-3 py-1 bg-blue-900/30 text-blue-400 rounded-full text-xs font-medium border border-blue-800/50">Lyrics Mode</span>
+                        <span id="word-count" class="px-3 py-1 bg-slate-800 text-slate-400 rounded-full text-xs font-medium">0 words</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="insertTemplate('verse')" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded text-slate-300">Add Verse</button>
+                        <button onclick="insertTemplate('chorus')" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded text-slate-300">Add Chorus</button>
+                    </div>
+                </div>
+                <textarea id="main-editor" placeholder="Start writing your lyrics or rhymes here..." class="w-full h-[60vh] bg-transparent text-lg leading-relaxed focus:outline-none resize-none placeholder-slate-700"></textarea>
+            </div>
+
+            <!-- Suno Prompt Lab View -->
+            <div id="view-suno" class="view-section max-w-4xl mx-auto space-y-8 hidden">
+                <div class="space-y-2">
+                    <h2 class="text-2xl font-bold">Suno/Udio Prompt Lab</h2>
+                    <p class="text-slate-400">Build professional-grade AI music prompts by selecting style parameters.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <label class="block">
+                            <span class="text-sm font-medium text-slate-400">Genre & Style</span>
+                            <select id="suno-genre" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option>Modern Rap</option>
+                                <option>Lofi Hip Hop</option>
+                                <option>Synthwave</option>
+                                <option>Pop Punk</option>
+                                <option>Cinematic Orchestral</option>
+                                <option>Afrobeats</option>
+                                <option>Deep House</option>
+                                <option>90s Boom Bap</option>
+                            </select>
+                        </label>
+
+                        <label class="block">
+                            <span class="text-sm font-medium text-slate-400">Mood / Atmosphere</span>
+                            <div class="flex flex-wrap gap-2 mt-2" id="mood-tags">
+                                <button onclick="toggleTag(this)" class="tag px-3 py-1 rounded-full border border-slate-700 text-sm hover:border-blue-500">Aggressive</button>
+                                <button onclick="toggleTag(this)" class="tag px-3 py-1 rounded-full border border-slate-700 text-sm hover:border-blue-500">Melancholic</button>
+                                <button onclick="toggleTag(this)" class="tag px-3 py-1 rounded-full border border-slate-700 text-sm hover:border-blue-500">Uplifting</button>
+                                <button onclick="toggleTag(this)" class="tag px-3 py-1 rounded-full border border-slate-700 text-sm hover:border-blue-500">Dark</button>
+                                <button onclick="toggleTag(this)" class="tag px-3 py-1 rounded-full border border-slate-700 text-sm hover:border-blue-500">Ethereal</button>
+                                <button onclick="toggleTag(this)" class="tag px-3 py-1 rounded-full border border-slate-700 text-sm hover:border-blue-500">Energetic</button>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="space-y-4">
+                        <label class="block">
+                            <span class="text-sm font-medium text-slate-400">Vocal Style</span>
+                            <select id="suno-vocals" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option>Male Voice</option>
+                                <option>Female Voice</option>
+                                <option>Auto-tuned</option>
+                                <option>Whispering</option>
+                                <option>Aggressive Rasp</option>
+                                <option>Harmonized Choir</option>
+                                <option>Soulful</option>
+                            </select>
+                        </label>
+
+                        <label class="block">
+                            <span class="text-sm font-medium text-slate-400">Technical Tags</span>
+                            <input id="suno-custom" type="text" placeholder="e.g., 140bpm, heavy bass, reverb" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4">
+                    <h3 class="text-sm font-semibold text-blue-400 uppercase tracking-widest">Generated Prompt</h3>
+                    <div id="suno-result" class="text-lg font-mono bg-slate-950 p-4 rounded border border-slate-800 min-h-12 break-words">
+                        Select options to generate...
+                    </div>
+                    <button onclick="generateSunoPrompt()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                        Refresh Prompt
+                    </button>
+                </div>
+            </div>
+
+            <!-- Script / Film Lab View -->
+            <div id="view-scripts" class="view-section max-w-4xl mx-auto space-y-6 hidden">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-red-500">Script & Film Lab</h2>
+                        <p class="text-slate-400">Write scripts for Movies, Music Videos, and Animation with AI assist.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="script-type" class="bg-slate-900 border border-slate-700 text-xs rounded-lg px-3 py-2 outline-none">
+                            <option>Movie Script (Industry Standard)</option>
+                            <option>Music Video Concept</option>
+                            <option>Animation / Cartoon Script</option>
+                            <option>Short Film (TikTok/Reel)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="md:col-span-3 space-y-4">
+                        <div class="flex gap-2 mb-2">
+                            <button onclick="insertScriptElement('SCENE')" class="text-[10px] font-bold bg-slate-800 px-2 py-1 rounded hover:bg-slate-700">EXT/INT</button>
+                            <button onclick="insertScriptElement('CHARACTER')" class="text-[10px] font-bold bg-slate-800 px-2 py-1 rounded hover:bg-slate-700">CHARACTER</button>
+                            <button onclick="insertScriptElement('DIALOGUE')" class="text-[10px] font-bold bg-slate-800 px-2 py-1 rounded hover:bg-slate-700">DIALOGUE</button>
+                            <button onclick="insertScriptElement('ACTION')" class="text-[10px] font-bold bg-slate-800 px-2 py-1 rounded hover:bg-slate-700">ACTION</button>
+                        </div>
+                        <textarea id="script-editor" placeholder="FADE IN:&#10;&#10;EXT. NEON CITY - NIGHT&#10;&#10;Rain slicks the pavement as..." class="w-full h-[60vh] bg-slate-900/50 border border-slate-800 rounded-2xl p-8 font-mono text-sm leading-relaxed focus:ring-2 focus:ring-red-500 outline-none resize-none"></textarea>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-slate-900 border border-red-500/20 p-4 rounded-xl space-y-4">
+                            <h3 class="text-xs font-bold text-red-400 uppercase tracking-widest">Script Assistant</h3>
+                            <button onclick="getScriptAI('dialogue')" class="w-full text-left p-3 bg-slate-950 border border-slate-800 rounded-lg hover:border-red-500 transition-all">
+                                <span class="block text-xs font-bold">Punch Up Dialogue</span>
+                                <span class="text-[10px] text-slate-500">Make conversations snappier.</span>
+                            </button>
+                            <button onclick="getScriptAI('visuals')" class="w-full text-left p-3 bg-slate-950 border border-slate-800 rounded-lg hover:border-red-500 transition-all">
+                                <span class="block text-xs font-bold">Visual Descriptions</span>
+                                <span class="text-[10px] text-slate-500">Describe the scene for VFX/CGI.</span>
+                            </button>
+                            <button onclick="getScriptAI('hook')" class="w-full text-left p-3 bg-slate-950 border border-slate-800 rounded-lg hover:border-red-500 transition-all">
+                                <span class="block text-xs font-bold">Film Opening Hook</span>
+                                <span class="text-[10px] text-slate-500">Strong start for short films.</span>
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+                            <h3 class="text-xs font-bold text-slate-500 uppercase mb-3">Scene Tracker</h3>
+                            <div class="space-y-2 max-h-40 overflow-y-auto" id="scene-list">
+                                <div class="text-[10px] text-slate-600 italic text-center py-4">Scenes will appear here...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- E-Book Planner View -->
+            <div id="view-books" class="view-section max-w-4xl mx-auto space-y-6 hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 class="text-2xl font-bold text-purple-400">E-Book Master Planner</h2>
+                        <p class="text-slate-400">Structure your chapters, target audience, and monetization strategy.</p>
+                    </div>
+                    <button onclick="getEbookHelp()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm flex items-center gap-2">
+                        <i data-lucide="sparkles" size="16"></i> AI Planner Help
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="md:col-span-2 space-y-6">
+                        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+                            <h3 class="text-sm font-bold text-purple-300 uppercase">1. Core Concept & Hook</h3>
+                            <textarea id="book-premise" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 h-24 focus:ring-2 focus:ring-purple-500 outline-none" placeholder="What problem does this e-book solve?"></textarea>
+                            
+                            <h3 class="text-sm font-bold text-purple-300 uppercase">2. Detailed Chapter Outline</h3>
+                            <div id="chapter-list" class="space-y-3">
+                                <div class="flex gap-4">
+                                    <span class="text-slate-500 mt-2 font-mono">01</span>
+                                    <input type="text" class="flex-1 bg-slate-950 border border-slate-800 rounded-lg p-2" placeholder="Intro: The Hook & The Promise">
+                                </div>
+                            </div>
+                            <button onclick="addChapterRow()" class="text-xs text-purple-400 flex items-center gap-1 hover:text-purple-300">
+                                <i data-lucide="plus" size="14"></i> Add Sub-Chapter
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                            <h3 class="text-xs font-bold text-slate-500 uppercase mb-4">E-Book Meta Data</h3>
+                            <div class="space-y-4">
+                                <label class="block">
+                                    <span class="text-[10px] text-slate-400 uppercase">Target Audience</span>
+                                    <input type="text" class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-sm mt-1" placeholder="e.g. Solo-Preneurs">
+                                </label>
+                                <label class="block">
+                                    <span class="text-[10px] text-slate-400 uppercase">Estimated Page Count</span>
+                                    <select class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-sm mt-1">
+                                        <option>Short Guide (10-25 pages)</option>
+                                        <option>Full Guide (50-100 pages)</option>
+                                        <option>Masterclass (150+ pages)</option>
+                                    </select>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Book Cover Quick Access -->
+                        <div class="bg-gradient-to-br from-purple-900/40 to-slate-900 border border-purple-500/30 p-5 rounded-2xl text-center">
+                            <i data-lucide="book-image" class="mx-auto mb-2 text-purple-400"></i>
+                            <h4 class="font-bold text-sm">Need a Cover?</h4>
+                            <p class="text-[10px] text-slate-400 mb-3">Jump to the Art Lab with E-Book presets.</p>
+                            <button onclick="switchView('cover-art')" class="w-full bg-purple-600 text-xs py-2 rounded-lg font-bold">Go to Cover Creator</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Helper / Idea Gen -->
+            <div id="view-ai-helper" class="view-section max-w-4xl mx-auto space-y-6 hidden">
+                <div class="flex justify-between items-end">
+                    <div>
+                        <h2 class="text-2xl font-bold">Creative Spark & AI Assistant</h2>
+                        <p class="text-slate-400">Get instant inspiration or ask the AI for specific help.</p>
+                    </div>
+                </div>
+
+                <!-- Custom AI Prompt Section -->
+                <div class="bg-slate-900 border border-blue-500/30 p-6 rounded-2xl space-y-4 shadow-lg shadow-blue-500/5">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="bot" class="text-blue-400"></i>
+                        <h3 class="font-semibold text-blue-400">Ask the AI Muse</h3>
+                    </div>
+                    <div class="flex gap-3">
+                        <input id="custom-ai-prompt" type="text" placeholder="e.g. 'Write a 4 bar rap about space' or 'Give me a name for a fantasy city'..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl p-4 text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        <button onclick="askAI()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 rounded-xl font-bold transition-all flex items-center gap-2">
+                            <span>Send</span>
+                            <i data-lucide="send" size="18"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <button onclick="getIdea('rap-topic')" class="p-6 bg-slate-900 border border-slate-800 rounded-xl hover:border-blue-500 transition-all text-left">
+                        <div class="text-blue-400 mb-2"><i data-lucide="mic"></i></div>
+                        <div class="font-bold">Rap Topic</div>
+                        <div class="text-sm text-slate-400">Get a fresh concept for a rap verse.</div>
+                    </button>
+                    <button onclick="getIdea('song-hook')" class="p-6 bg-slate-900 border border-slate-800 rounded-xl hover:border-blue-500 transition-all text-left">
+                        <div class="text-purple-400 mb-2"><i data-lucide="music-2"></i></div>
+                        <div class="font-bold">Song Hook</div>
+                        <div class="text-sm text-slate-400">A catchy phrase or emotional core.</div>
+                    </button>
+                    <button onclick="getIdea('book-twist')" class="p-6 bg-slate-900 border border-slate-800 rounded-xl hover:border-blue-500 transition-all text-left">
+                        <div class="text-green-400 mb-2"><i data-lucide="zap"></i></div>
+                        <div class="font-bold">Plot Twist</div>
+                        <div class="text-sm text-slate-400">Something unexpected for your book.</div>
+                    </button>
+                </div>
+                
+                <div id="ai-suggestion-box" class="mt-4 p-8 bg-blue-900/10 border border-blue-900/30 rounded-2xl min-h-32 flex flex-col items-center justify-center text-lg text-slate-300">
+                    <div class="text-center italic opacity-50">Click a category above or type a custom prompt...</div>
+                </div>
+            </div>
+
+            <!-- Voice Persona Lab -->
+            <div id="view-voice-lab" class="view-section max-w-4xl mx-auto space-y-8 hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 class="text-2xl font-bold text-pink-500">Persona Voice Lab</h2>
+                        <p class="text-slate-400">Clone your voice or import ElevenLabs personas for instant vocal conversion.</p>
+                    </div>
+                    <div class="px-4 py-2 bg-pink-900/20 border border-pink-500/30 rounded-xl">
+                        <span class="text-pink-500 text-sm font-bold">11Labs API Linked</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Left: Recorder/Upload -->
+                    <div class="md:col-span-1 space-y-4">
+                        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+                            <h3 class="font-bold text-sm uppercase text-slate-500">Capture Source</h3>
+                            <button id="record-btn" onclick="toggleRecording()" class="w-full py-4 bg-red-600/20 border border-red-500/50 hover:bg-red-600/40 text-red-500 rounded-xl flex flex-col items-center gap-2 transition-all">
+                                <i data-lucide="mic" id="record-icon"></i>
+                                <span id="record-text" class="text-xs font-bold">START RECORDING</span>
+                            </button>
+                            <div class="text-center text-xs text-slate-600">OR</div>
+                            <button onclick="document.getElementById('voice-upload').click()" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-sm flex items-center justify-center gap-2">
+                                <i data-lucide="upload" size="16"></i> Upload Sample
+                            </button>
+                            <input type="file" id="voice-upload" class="hidden" accept="audio/*">
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+                            <h3 class="font-bold text-sm uppercase text-slate-500">ElevenLabs Sync</h3>
+                            <input type="password" placeholder="Paste 11Labs API Key..." class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-xs focus:border-pink-500 outline-none">
+                            <button class="w-full text-xs text-pink-500 border border-pink-500/30 py-2 rounded hover:bg-pink-500/10 transition-colors">Fetch Personas</button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Personas List -->
+                    <div class="md:col-span-2 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-bold text-sm uppercase text-slate-500">Saved Personas</h3>
+                            <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-400">3 Personas Available</span>
+                        </div>
+                        
+                        <div id="persona-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Persona Cards -->
+                            <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center gap-4 hover:border-pink-500/50 cursor-pointer transition-all group">
+                                <div class="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="user"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold">Ethereal Male</div>
+                                    <div class="text-[10px] text-slate-500">Smooth, Deep, Warm</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 border border-pink-500/50 p-4 rounded-2xl flex items-center gap-4 relative overflow-hidden">
+                                <div class="absolute top-0 right-0 p-1"><i data-lucide="check-circle-2" size="12" class="text-pink-500"></i></div>
+                                <div class="w-12 h-12 bg-pink-500/20 rounded-full flex items-center justify-center text-pink-400">
+                                    <i data-lucide="user"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold">Rap God V3</div>
+                                    <div class="text-[10px] text-pink-500">Aggressive, Fast, Gritty</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center gap-4 hover:border-pink-500/50 cursor-pointer transition-all group">
+                                <div class="w-12 h-12 bg-purple-500/20 rounded-full flex items-center justify-center text-purple-400 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="user"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold">Pop Princess</div>
+                                    <div class="text-[10px] text-slate-500">Crisp, Airy, Bright</div>
+                                </div>
+                            </div>
+
+                            <button class="border-2 border-dashed border-slate-800 p-4 rounded-2xl flex items-center justify-center gap-2 text-slate-500 hover:text-white hover:border-slate-700 transition-all">
+                                <i data-lucide="plus" size="18"></i>
+                                <span class="text-sm font-bold">New Persona</span>
+                            </button>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-pink-600 to-purple-700 p-6 rounded-3xl mt-6 shadow-xl shadow-pink-500/10">
+                            <h4 class="text-lg font-bold mb-2">Vocal Morphing</h4>
+                            <p class="text-sm text-white/80 mb-4">Select a persona and your source audio to convert the vocals instantly.</p>
+                            <button class="w-full bg-white text-pink-600 font-black py-3 rounded-xl hover:bg-slate-100 transition-colors uppercase tracking-widest text-sm">
+                                Start Morphing Engine
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cover Art View -->
+            <div id="view-cover-art" class="view-section max-w-4xl mx-auto space-y-8 hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 class="text-2xl font-bold text-orange-400">AI Album Art Studio</h2>
+                        <p class="text-slate-400">Generate professional 3000x3000px high-fidelity cover art for your releases.</p>
+                    </div>
+                    <div class="px-3 py-1 bg-orange-900/20 border border-orange-500/30 rounded-full">
+                        <span class="text-xs text-orange-400 font-mono font-bold uppercase">HD PNG MODE ACTIVE</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Prompt Area -->
+                    <div class="space-y-6">
+                        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+                            <label class="block">
+                                <span class="text-sm font-semibold text-slate-400">Visual Concept Prompt</span>
+                                <textarea id="art-prompt" class="mt-2 w-full h-32 bg-slate-950 border border-slate-700 rounded-xl p-4 focus:ring-2 focus:ring-orange-500 outline-none resize-none" placeholder="e.g. A futuristic neon city submerged in water, cyberpunk style, hyper-realistic, dramatic lighting..."></textarea>
+                            </label>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <label>
+                                    <span class="text-xs font-bold text-slate-500 uppercase">Art Style</span>
+                                    <select id="art-style" class="mt-1 w-full bg-slate-950 border border-slate-800 p-2 rounded text-sm outline-none">
+                                        <option>Hyper-Realistic</option>
+                                        <option>Abstract Oil Painting</option>
+                                        <option>Minimalist Graphic</option>
+                                        <option>Cyberpunk / Neon</option>
+                                        <option>Vintage Vinyl Style</option>
+                                        <option>3D Render (C4D)</option>
+                                        <option>E-Book (Modern Minimalist)</option>
+                                        <option>E-Book (Classic Non-Fiction)</option>
+                                        <option>E-Book (Sci-Fi/Thriller)</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    <span class="text-xs font-bold text-slate-500 uppercase">Export Specs</span>
+                                    <div class="mt-2 text-xs text-orange-400 font-mono">3000x3000px @ 28MB</div>
+                                </label>
+                            </div>
+
+                            <button onclick="generateArt()" id="art-gen-btn" class="w-full bg-orange-600 hover:bg-orange-500 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2 transition-all">
+                                <i data-lucide="sparkles"></i>
+                                GENERATE MASTER COVER
+                            </button>
+                        </div>
+
+                        <div class="p-4 bg-blue-900/10 border border-blue-500/20 rounded-xl">
+                            <p class="text-xs text-blue-300 leading-relaxed">
+                                <i data-lucide="info" class="inline mr-1" size="12"></i>
+                                Buzz2Flow AI uses DALL-E 3 & Midjourney API protocols to ensure your art meets Spotify/Apple Music 3000px standards.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Preview Area -->
+                    <div class="space-y-4">
+                        <div id="art-preview-container" class="aspect-square bg-slate-900 border-2 border-dashed border-slate-800 rounded-3xl overflow-hidden flex items-center justify-center relative group">
+                            <div id="art-placeholder" class="text-center p-8 space-y-3">
+                                <i data-lucide="image" size="48" class="mx-auto text-slate-700"></i>
+                                <p class="text-slate-600 text-sm italic">Art will be rendered here...</p>
+                            </div>
+                            <img id="art-result-img" class="hidden w-full h-full object-cover">
+                            <div id="art-loading" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur flex flex-col items-center justify-center gap-4">
+                                <div class="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+                                <p class="text-orange-500 font-bold animate-pulse uppercase tracking-widest text-xs">Rendering 3000px HD...</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-3">
+                            <button id="download-art-btn" disabled class="flex-1 bg-slate-800 text-slate-500 py-3 rounded-xl font-bold flex items-center justify-center gap-2 cursor-not-allowed">
+                                <i data-lucide="download"></i> Download PNG
+                            </button>
+                            <button id="upscale-btn" disabled class="p-3 bg-slate-800 text-slate-500 rounded-xl cursor-not-allowed">
+                                <i data-lucide="maximize"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mastering Studio View -->
+            <div id="view-studio" class="view-section max-w-4xl mx-auto space-y-8 hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 class="text-2xl font-bold text-emerald-400">Live Mastering Studio</h2>
+                        <p class="text-slate-400">Upload your track, apply AI mastering presets, and finalize your mix.</p>
+                    </div>
+                    <div class="flex items-center gap-2 px-3 py-1 bg-emerald-900/20 border border-emerald-500/30 rounded-full">
+                        <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                        <span class="text-xs text-emerald-400 font-mono">ENGINE READY</span>
+                    </div>
+                </div>
+
+                <!-- Upload Zone -->
+                <div id="drop-zone" class="border-2 border-dashed border-slate-800 rounded-3xl p-12 text-center hover:border-emerald-500/50 transition-colors cursor-pointer bg-slate-900/30">
+                    <input type="file" id="audio-upload" class="hidden" accept="audio/*">
+                    <div class="flex flex-col items-center gap-4">
+                        <div class="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center">
+                            <i data-lucide="upload-cloud" class="text-emerald-400" size="32"></i>
+                        </div>
+                        <div>
+                            <p class="text-lg font-semibold">Drop your mix here</p>
+                            <p class="text-sm text-slate-500">Supports WAV, MP3, M4A (Max 50MB)</p>
+                        </div>
+                        <button onclick="document.getElementById('audio-upload').click()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-lg font-medium transition-all">
+                            Select File
+                        </button>
+                    </div>
+                    <div id="file-info" class="mt-4 hidden text-emerald-400 font-mono text-sm"></div>
+                </div>
+
+                <!-- Visualizer & Controls -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="md:col-span-2 space-y-6">
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 h-48 flex items-center justify-center relative overflow-hidden">
+                            <div id="v-bars" class="flex items-end gap-1 h-24">
+                                <!-- Waveform bars generated by JS -->
+                            </div>
+                            <div class="absolute bottom-4 left-4 text-[10px] font-mono text-slate-600 uppercase tracking-widest leading-none">
+                                Virtual Mastering Chain Active
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+                            <button id="play-btn" class="w-12 h-12 bg-white text-black rounded-full flex items-center justify-center hover:scale-105 transition-transform">
+                                <i data-lucide="play" fill="currentColor"></i>
+                            </button>
+                            <div class="flex-1 h-1 bg-slate-800 rounded-full relative">
+                                <div class="absolute inset-y-0 left-0 w-1/3 bg-emerald-500 rounded-full"></div>
+                            </div>
+                            <span class="text-xs font-mono text-slate-500">01:24 / 03:45</span>
+                        </div>
+                    </div>
+
+                    <!-- Presets -->
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-bold uppercase tracking-widest text-slate-500">Mastering Presets</h3>
+                        <div class="space-y-2">
+                            <button onclick="applyPreset(this, 'Radio Ready')" class="preset-btn w-full text-left p-3 rounded-xl border border-slate-800 hover:bg-slate-800 transition-all flex justify-between items-center group">
+                                <span>Radio Ready</span>
+                                <i data-lucide="radio" size="14" class="opacity-0 group-hover:opacity-100"></i>
+                            </button>
+                            <button onclick="applyPreset(this, 'Club Heavy')" class="preset-btn w-full text-left p-3 rounded-xl border border-slate-800 hover:bg-slate-800 transition-all flex justify-between items-center group">
+                                <span>Club Heavy (Bass+)</span>
+                                <i data-lucide="drum" size="14" class="opacity-0 group-hover:opacity-100"></i>
+                            </button>
+                            <button onclick="applyPreset(this, 'Warm Analog')" class="preset-btn w-full text-left p-3 rounded-xl border border-slate-800 hover:bg-slate-800 transition-all flex justify-between items-center group">
+                                <span>Warm Analog Tape</span>
+                                <i data-lucide="cassette-tape" size="14" class="opacity-0 group-hover:opacity-100"></i>
+                            </button>
+                            <button onclick="applyPreset(this, 'Clean & Wide')" class="preset-btn w-full text-left p-3 rounded-xl border border-slate-800 hover:bg-slate-800 transition-all flex justify-between items-center group">
+                                <span>Clean & Wide</span>
+                                <i data-lucide="maximize" size="14" class="opacity-0 group-hover:opacity-100"></i>
+                            </button>
+                            <button onclick="applyPreset(this, 'Lofi Chill')" class="preset-btn w-full text-left p-3 rounded-xl border border-slate-800 hover:bg-slate-800 transition-all flex justify-between items-center group">
+                                <span>Lofi Chill / Vinyl</span>
+                                <i data-lucide="coffee" size="14" class="opacity-0 group-hover:opacity-100"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Floating AI Prompt Helper -->
+    <div id="rhyme-panel" class="fixed bottom-8 right-8 w-80 glass-panel rounded-2xl p-4 shadow-2xl transition-all border border-blue-500/30">
+        <div class="flex justify-between items-center mb-4">
+            <div class="flex items-center gap-2">
+                <i data-lucide="languages" size="16" class="text-blue-400"></i>
+                <span class="text-xs font-bold text-blue-400 uppercase tracking-tighter">Rhyme & Flow Helper</span>
+            </div>
+            <button onclick="document.getElementById('rhyme-panel').classList.toggle('translate-y-[calc(100%-40px)]')" class="text-slate-400 hover:text-white">
+                <i data-lucide="chevron-down" size="16"></i>
+            </button>
+        </div>
+        <div class="space-y-3">
+            <div class="relative">
+                <input type="text" id="rhyme-input" placeholder="Search rhyme for..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm focus:ring-1 focus:ring-blue-500 outline-none pr-10">
+                <button onclick="searchRhymes()" class="absolute right-2 top-2 p-1 text-slate-500 hover:text-blue-400">
+                    <i data-lucide="search" size="18"></i>
+                </button>
+            </div>
+            <div id="rhyme-results" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-1">
+                <p class="text-xs text-slate-500 italic">Enter a word to find rhymes...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        let currentView = 'lyrics';
+        let projects = JSON.parse(localStorage.getItem('buzz2flow_projects')) || [];
+        let currentProjectIndex = -1;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            loadProjectsList();
+            setupAutoSave();
+            updateWordCount();
+            generateSunoPrompt(); // Initial Suno prompt
+            
+            // Editor events
+            document.getElementById('main-editor').addEventListener('input', updateWordCount);
+            
+            // Suno generator events
+            ['suno-genre', 'suno-vocals', 'suno-custom'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) {
+                    el.addEventListener('change', generateSunoPrompt);
+                    el.addEventListener('input', generateSunoPrompt);
+                }
+            });
+
+            // Enter key search
+            document.getElementById('rhyme-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') searchRhymes();
+            });
+        });
+
+        // Navigation
+        function switchView(viewId) {
+            currentView = viewId;
+            document.querySelectorAll('.view-section').forEach(view => view.classList.add('hidden'));
+            const targetView = document.getElementById(`view-${viewId}`);
+            if (targetView) {
+                targetView.classList.remove('hidden');
+                // Apply subtle entry animation
+                targetView.style.opacity = 0;
+                targetView.style.transform = 'translateY(10px)';
+                setTimeout(() => {
+                    targetView.style.transition = 'all 0.4s ease';
+                    targetView.style.opacity = 1;
+                    targetView.style.transform = 'translateY(0)';
+                }, 10);
+            }
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active-tab'));
+            const activeNav = document.getElementById(`nav-${viewId}`);
+            if (activeNav) activeNav.classList.add('active-tab');
+        }
+
+        let zenMode = false;
+        function toggleZenMode() {
+            zenMode = !zenMode;
+            document.querySelector('aside').classList.toggle('hidden');
+            document.querySelector('header').classList.toggle('hidden');
+            document.body.classList.toggle('focus-mode');
+            
+            if (zenMode) {
+                document.getElementById('view-container').classList.add('pt-20');
+            } else {
+                document.getElementById('view-container').classList.remove('pt-20');
+            }
+        }
+
+        // Project Management
+        function createNewProject() {
+            const newProject = {
+                id: Date.now(),
+                title: "New " + (currentView.charAt(0).toUpperCase() + currentView.slice(1)),
+                content: "",
+                type: currentView,
+                lastModified: new Date().toISOString()
+            };
+            projects.unshift(newProject);
+            currentProjectIndex = 0;
+            loadProject(0);
+            saveProjectsToStore();
+            loadProjectsList();
+        }
+
+        function loadProject(index) {
+            currentProjectIndex = index;
+            const project = projects[index];
+            document.getElementById('project-title').value = project.title;
+            document.getElementById('main-editor').value = project.content;
+            switchView(project.type);
+            updateWordCount();
+        }
+
+        function saveProject() {
+            if (currentProjectIndex === -1) {
+                // If no project selected, create one
+                const newProject = {
+                    id: Date.now(),
+                    title: document.getElementById('project-title').value,
+                    content: document.getElementById('main-editor').value,
+                    type: currentView,
+                    lastModified: new Date().toISOString()
+                };
+                projects.unshift(newProject);
+                currentProjectIndex = 0;
+            } else {
+                projects[currentProjectIndex].title = document.getElementById('project-title').value;
+                projects[currentProjectIndex].content = document.getElementById('main-editor').value;
+                projects[currentProjectIndex].lastModified = new Date().toISOString();
+            }
+            saveProjectsToStore();
+            loadProjectsList();
+            
+            const status = document.getElementById('save-status');
+            status.textContent = "Saved " + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        function saveProjectsToStore() {
+            localStorage.setItem('buzz2flow_projects', JSON.stringify(projects));
+        }
+
+        function loadProjectsList() {
+            const list = document.getElementById('saved-projects-list');
+            list.innerHTML = '';
+            projects.slice(0, 5).forEach((project, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left px-4 py-2 text-sm text-slate-400 hover:text-white hover:bg-slate-800/50 rounded flex items-center gap-2 overflow-hidden whitespace-nowrap";
+                btn.innerHTML = `<i data-lucide="file-text" size="14"></i> <span class="truncate">${project.title}</span>`;
+                btn.onclick = () => loadProject(index);
+                list.appendChild(btn);
+            });
+            lucide.createIcons();
+        }
+
+        function setupAutoSave() {
+            setInterval(() => {
+                if (document.getElementById('main-editor').value) {
+                    saveProject();
+                }
+            }, 30000); // Autosave every 30 seconds
+        }
+
+        // Editor Helpers
+        function updateWordCount() {
+            const text = document.getElementById('main-editor').value;
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            const readingTime = Math.ceil(words / 200);
+            document.getElementById('word-count').textContent = `${words} words · ${readingTime}m read`;
+        }
+
+        function insertTemplate(type) {
+            const editor = document.getElementById('main-editor');
+            const templates = {
+                verse: "\n\n[VERSE]\nStart your story here...\nDeep lines go here...\nKeep the rhythm tight...",
+                chorus: "\n\n[CHORUS]\nThis is the big hook...\nThe part everyone sings along to...\nRepeat for impact..."
+            };
+            editor.value += templates[type];
+            editor.focus();
+            updateWordCount();
+        }
+
+        // Suno Lab
+        function toggleTag(btn) {
+            btn.classList.toggle('bg-blue-600');
+            btn.classList.toggle('border-blue-600');
+            btn.classList.toggle('text-white');
+            generateSunoPrompt();
+        }
+
+        function generateSunoPrompt() {
+            const genre = document.getElementById('suno-genre').value;
+            const vocals = document.getElementById('suno-vocals').value;
+            const custom = document.getElementById('suno-custom').value;
+            
+            const selectedMoods = Array.from(document.querySelectorAll('#mood-tags .bg-blue-600'))
+                .map(btn => btn.textContent.toLowerCase());
+            
+            let parts = [genre, vocals];
+            if (selectedMoods.length > 0) parts.push(...selectedMoods);
+            if (custom) parts.push(custom);
+            
+            let prompt = parts.join(', ');
+            document.getElementById('suno-result').textContent = prompt;
+        }
+
+        // E-Book Help
+        function getEbookHelp() {
+            switchView('ai-helper');
+            document.getElementById('custom-ai-prompt').value = "Help me outline an e-book about [Your Topic Here]";
+            askAI();
+        }
+
+        // Story Plotter
+        function addChapterRow() {
+            const container = document.getElementById('chapter-list');
+            const count = container.children.length + 1;
+            const row = document.createElement('div');
+            row.className = "flex gap-4";
+            row.innerHTML = `
+                <span class="text-slate-500 mt-2 font-mono">${count.toString().padStart(2, '0')}</span>
+                <input type="text" class="flex-1 bg-slate-900 border border-slate-800 rounded-lg p-2" placeholder="Chapter title or hook...">
+            `;
+            container.appendChild(row);
+        }
+
+        // AI Sparks (Simulation)
+        const sparks = {
+            'rap-topic': [
+                "The feeling of being invisible in a crowded city.",
+                "A conversation between your current self and your 10-year-old self.",
+                "The sound of success compared to the silence of the struggle.",
+                "Systemic pressure vs personal growth.",
+                "Late night neon lights and the thoughts they bring."
+            ],
+            'song-hook': [
+                "Dancing on the edge of a memory.",
+                "Oxygen is cheaper than the love you sold me.",
+                "Static in the signal, beauty in the noise.",
+                "We built a kingdom on a foundation of 'maybe'.",
+                "Thunder in the heartbeat, lightning in the veins."
+            ],
+            'book-twist': [
+                "The narrator is actually the ghost of the antagonist.",
+                "The 'magic' is actually highly advanced forgotten technology.",
+                "The hero realizes they were the one who started the war they are trying to end.",
+                "Every time a character lies, they lose a memory.",
+                "The setting is inside a simulation run by the main character's future child."
+            ]
+        };
+
+        function getIdea(type) {
+            const options = sparks[type];
+            const suggestion = options[Math.floor(Math.random() * options.length)];
+            const box = document.getElementById('ai-suggestion-box');
+            box.innerHTML = `
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-blue-400 text-xs uppercase font-bold tracking-widest">Generated Spark</span>
+                        <button onclick="copySuggestion(this)" class="text-slate-500 hover:text-white transition-colors"><i data-lucide="copy" size="14"></i></button>
+                    </div>
+                    <p class="text-white text-xl leading-relaxed">"${suggestion}"</p>
+                </div>`;
+            lucide.createIcons();
+        }
+
+        async function askAI() {
+            const prompt = document.getElementById('custom-ai-prompt').value;
+            const box = document.getElementById('ai-suggestion-box');
+            
+            if (!prompt) return;
+
+            box.innerHTML = `
+                <div class="flex flex-col items-center gap-4">
+                    <div class="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                    <p class="text-sm text-blue-400 animate-pulse">Consulting the Muse...</p>
+                </div>`;
+
+            // Simulated AI Logic (Replaceable with actual API)
+            setTimeout(() => {
+                let response = "";
+                const p = prompt.toLowerCase();
+                
+                if (p.includes('rap') || p.includes('bars')) {
+                    response = "Yo, I'm checking the flow, I'm ready to go / Locked in the studio, putting on a show / Words like lightning, thunder in the soul / Taking back the power, taking back control.";
+                } else if (p.includes('book') || p.includes('story')) {
+                    response = "The sun dipped below the horizon, but it didn't bring darkness. Instead, the sky bled a neon violet that the protagonist had only seen in dreams—or warnings.";
+                } else if (p.includes('hook') || p.includes('chorus')) {
+                    response = "We're caught in the echo of a neon night / Chasing the shadows 'til we find the light / (Oh-oh, find the light)";
+                } else {
+                    response = "That's a powerful direction. Try exploring the tension between the silence of the past and the noise of the future. The contrast will make your work stand out.";
+                }
+
+                box.innerHTML = `
+                    <div class="w-full">
+                        <div class="flex justify-between items-center mb-4 border-b border-blue-900/30 pb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-blue-600 text-[10px] px-2 py-0.5 rounded text-white font-bold uppercase">AI Response</span>
+                                <span class="text-slate-500 text-xs italic">"${prompt.substring(0, 20)}..."</span>
+                            </div>
+                            <button onclick="copySuggestion(this)" class="text-slate-500 hover:text-white transition-colors"><i data-lucide="copy" size="14"></i></button>
+                        </div>
+                        <p class="text-white text-lg whitespace-pre-wrap leading-relaxed">${response}</p>
+                    </div>`;
+                lucide.createIcons();
+                document.getElementById('custom-ai-prompt').value = "";
+            }, 1000);
+        }
+
+        function copySuggestion(btn) {
+            const text = btn.closest('div').nextElementSibling.textContent;
+            navigator.clipboard.writeText(text);
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i data-lucide="check" size="14" class="text-green-500"></i>';
+            lucide.createIcons();
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                lucide.createIcons();
+            }, 2000);
+        }
+
+        // Mastering Studio Logic
+        function setupMastering() {
+            const dropZone = document.getElementById('drop-zone');
+            const fileInput = document.getElementById('audio-upload');
+            const barsContainer = document.getElementById('v-bars');
+
+            // Generate fake waveform bars
+            for(let i=0; i<40; i++) {
+                const bar = document.createElement('div');
+                bar.className = "w-1.5 bg-emerald-500/30 rounded-full transition-all duration-300";
+                const h = Math.random() * 80 + 10;
+                bar.style.height = h + '%';
+                barsContainer.appendChild(bar);
+            }
+
+            fileInput.addEventListener('change', (e) => {
+                if(e.target.files.length > 0) {
+                    const file = e.target.files[0];
+                    document.getElementById('file-info').textContent = `Loaded: ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`;
+                    document.getElementById('file-info').classList.remove('hidden');
+                    animateBars();
+                }
+            });
+
+            function animateBars() {
+                setInterval(() => {
+                    const bars = barsContainer.querySelectorAll('div');
+                    bars.forEach(bar => {
+                        const h = Math.random() * 90 + 5;
+                        bar.style.height = h + '%';
+                        bar.style.backgroundColor = `rgba(16, 185, 129, ${Math.random() * 0.5 + 0.3})`;
+                    });
+                }, 150);
+            }
+        }
+
+        function applyPreset(btn, name) {
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('border-emerald-500', 'bg-emerald-900/20'));
+            btn.classList.add('border-emerald-500', 'bg-emerald-900/20');
+            
+            const status = document.getElementById('save-status');
+            status.textContent = `Applying ${name} Mastering Chain...`;
+            setTimeout(() => {
+                status.textContent = `${name} Applied Successfully`;
+            }, 1500);
+        }
+
+        // Initialize mastering on load
+        window.addEventListener('load', setupMastering);
+
+        // Voice Recording Simulation
+        let isRecording = false;
+        function toggleRecording() {
+            const btn = document.getElementById('record-btn');
+            const icon = document.getElementById('record-icon');
+            const text = document.getElementById('record-text');
+            
+            isRecording = !isRecording;
+            if (isRecording) {
+                btn.classList.add('bg-red-600', 'animate-pulse');
+                btn.classList.remove('bg-red-600/20');
+                text.textContent = "RECORDING... (Click to stop)";
+                icon.innerHTML = '<circle cx="12" cy="12" r="6" fill="white"></circle>';
+            } else {
+                btn.classList.remove('bg-red-600', 'animate-pulse');
+                btn.classList.add('bg-red-600/20');
+                text.textContent = "SAVED AS NEW PERSONA";
+                setTimeout(() => {
+                    text.textContent = "START RECORDING";
+                    lucide.createIcons();
+                }, 2000);
+            }
+        }
+
+        // Art Generation Logic
+        function generateArt() {
+            const prompt = document.getElementById('art-prompt').value;
+            const loading = document.getElementById('art-loading');
+            const placeholder = document.getElementById('art-placeholder');
+            const resultImg = document.getElementById('art-result-img');
+            const downloadBtn = document.getElementById('download-art-btn');
+            const upscaleBtn = document.getElementById('upscale-btn');
+
+            if (!prompt) {
+                alert("Please enter a visual concept first.");
+                return;
+            }
+
+            loading.classList.remove('hidden');
+            
+            // Simulate AI Image Generation Delay
+            setTimeout(() => {
+                loading.classList.add('hidden');
+                placeholder.classList.add('hidden');
+                resultImg.classList.remove('hidden');
+                
+                // Using a high-quality placeholder that matches the 3000x3000px feel
+                const style = document.getElementById('art-style').value.toLowerCase();
+                const randomId = Math.floor(Math.random() * 1000);
+                resultImg.src = `https://picsum.photos/seed/${randomId}/1500/1500`; // Placeholder for simulation
+                
+                // Enable download buttons
+                downloadBtn.classList.remove('bg-slate-800', 'text-slate-500', 'cursor-not-allowed');
+                downloadBtn.classList.add('bg-white', 'text-black', 'hover:bg-orange-100');
+                downloadBtn.disabled = false;
+                
+                upscaleBtn.classList.remove('bg-slate-800', 'text-slate-500', 'cursor-not-allowed');
+                upscaleBtn.classList.add('bg-orange-500/20', 'text-orange-500', 'border', 'border-orange-500/50');
+                upscaleBtn.disabled = false;
+
+                const status = document.getElementById('save-status');
+                status.textContent = "Art Rendered: 3000x3000px PNG (28MB Virtual Path)";
+            }, 3000);
+        }
+
+        // Rhyme Search Logic
+        async function searchRhymes() {
+            const word = document.getElementById('rhyme-input').value;
+            const resultsContainer = document.getElementById('rhyme-results');
+            
+            if (!word) return;
+            
+            resultsContainer.innerHTML = '<div class="text-xs text-blue-400 animate-pulse">Searching rhymes...</div>';
+            
+            try {
+                const response = await fetch(`https://api.datamuse.com/words?rel_rhy=${word}&max=20`);
+                const data = await response.json();
+                
+                resultsContainer.innerHTML = '';
+                
+                if (data.length === 0) {
+                    resultsContainer.innerHTML = '<p class="text-xs text-slate-500">No rhymes found.</p>';
+                    return;
+                }
+                
+                data.forEach(item => {
+                    const chip = document.createElement('button');
+                    chip.className = "text-xs px-2 py-1 bg-slate-800 hover:bg-blue-900 text-slate-300 rounded transition-colors";
+                    chip.textContent = item.word;
+                    chip.onclick = () => {
+                        const editor = document.getElementById('main-editor');
+                        editor.value += " " + item.word;
+                        editor.focus();
+                    };
+                    resultsContainer.appendChild(chip);
+                });
+            } catch (error) {
+                resultsContainer.innerHTML = '<p class="text-xs text-red-400">Error fetching rhymes.</p>';
+            }
+        }
+
+        // Add Enter key support for rhyme search
+        document.getElementById('rhyme-input')?.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') searchRhymes();
+        });
+
+        // Script Element Inserters
+        function insertScriptElement(type) {
+            const editor = document.getElementById('script-editor');
+            const pos = editor.selectionStart;
+            const content = editor.value;
+            let snippet = "";
+            
+            switch(type) {
+                case 'SCENE': snippet = "\n\nEXT. LOCATION - DAY\n"; break;
+                case 'CHARACTER': snippet = "\n\n          CHARACTER NAME\n"; break;
+                case 'DIALOGUE': snippet = "     (beat)\n     This is what they say.\n"; break;
+                case 'ACTION': snippet = "\nAction happens here in the present tense...\n"; break;
+            }
+            
+            editor.value = content.substring(0, pos) + snippet + content.substring(pos);
+            editor.focus();
+        }
+
+        function getScriptAI(mode) {
+            switchView('ai-helper');
+            const type = document.getElementById('script-type').value;
+            const promptInput = document.getElementById('custom-ai-prompt');
+            
+            if(mode === 'dialogue') promptInput.value = `Help me punch up the dialogue for this ${type} scene: `;
+            if(mode === 'visuals') promptInput.value = `Give me a detailed visual scene description for an ${type} about: `;
+            if(mode === 'hook') promptInput.value = `Write a compelling opening 30 seconds for a ${type} about: `;
+            
+            promptInput.focus();
+        }
+
+        // Utilities
+        function copyToClipboard() {
+            const activeView = currentView;
+            let text = "";
+            if (activeView === 'lyrics') text = document.getElementById('main-editor').value;
+            if (activeView === 'scripts') text = document.getElementById('script-editor').value;
+            if (activeView === 'suno') text = document.getElementById('suno-result').textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard!');
+            });
+        }
+
+        function downloadText() {
+            const text = document.getElementById('main-editor').value;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = document.getElementById('project-title').value + '.txt';
+            a.click();
+        }
+    </script>
+</body>
+</html>
